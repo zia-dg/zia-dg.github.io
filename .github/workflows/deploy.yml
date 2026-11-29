@@ -1,0 +1,27 @@
+name: deploy
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/deploy.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack web build
+        run: |
+          curl -sL -o web.zip 'https://drive.usercontent.google.com/download?id=1-qjQGjMlAmonHBPXrgEQXIyxef6zGDaU&export=download&confirm=t'
+          unzip -q web.zip -d /tmp/site
+          cp -r /tmp/site/. .
+          cp index.html 404.html
+          touch .nojekyll
+          rm web.zip
+      - name: Commit site
+        run: |
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git commit -m "Publish PALM OS web build" || exit 0
+          git push
